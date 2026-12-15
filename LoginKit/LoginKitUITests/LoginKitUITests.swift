@@ -43,8 +43,28 @@ final class LoginKitUITests: XCTestCase {
 ///        XCTAssertTrue(app.staticTexts["welcome_label"].waitForExistence(timeout: 5))
 ///    }
     
+    
+    /// Test Demo
     func test_successfulLogin_navigatesToDashboard() throws {
         loginScreen.login(email: "test@mail.com", password: "test1234")
         XCTAssert(dashboardScreen.welcomeLabel.waitForExistence(timeout: 5))
+    }
+    
+    /// Exercise #1
+    func test_invalidLogin_showsErrorMessage() throws {
+        loginScreen.login(email: "error@mail.com", password: "error")
+        XCTAssertTrue(loginScreen.errorLabel.waitForExistence(timeout: 5))
+        XCTAssertFalse(dashboardScreen.welcomeLabel.exists)
+    }
+    
+    /// Exercise #2
+    func test_logout_returnsToLoginScreen() throws {
+        loginScreen.login(email: "test@mail.com", password: "test1234")
+        XCTAssert(dashboardScreen.welcomeLabel.waitForExistence(timeout: 5))
+        
+        dashboardScreen.logout()
+        
+        XCTAssertTrue(loginScreen.emailField.waitForExistence(timeout: 5))
+        XCTAssertFalse(dashboardScreen.welcomeLabel.exists)
     }
 }
