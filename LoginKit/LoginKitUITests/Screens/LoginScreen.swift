@@ -31,10 +31,14 @@ struct LoginScreen {
     
     @discardableResult
     func setRememberMe(_ on: Bool) -> Self {
-        let isOn = (rememberMe.value as? String) == "1"
-        if isOn != on {
+        XCTAssertTrue(rememberMe.waitForExistence(timeout: 5), "Remember Me toggle not found")
+        let expected = on ? "1" : "0"
+        // A coordinate tap does not wait for the switch to be ready, so confirm the value changed
+        for _ in 0..<3 where (rememberMe.value as? String) != expected {
             rememberMe.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            if rememberMe.wait(until: "value == '\(expected)'", timeout: 2) { break }
         }
+        XCTAssertEqual(rememberMe.value as? String, expected, "Remember Me did not switch \(on ? "ON" : "OFF")")
         return self
     }
     
